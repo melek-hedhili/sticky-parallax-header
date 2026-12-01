@@ -10,8 +10,10 @@ import {
   HeaderScrollView,
   NativeScrollProvider,
   hasSupportedRefreshControl,
+  isIOSNativeRefreshActive,
 } from './NativeScrollHost';
 import type { StickyHeaderFlashListProps } from './StickyHeaderFlashListProps';
+import { resolveHeaderTouchTarget } from './resolveHeaderTouchTarget';
 import { useInternalStickyHeaderProps } from './useInternalStickyHeaderProps';
 // eslint-disable-next-line @typescript-eslint/no-empty-function
 const NOOP = () => {};
@@ -73,12 +75,20 @@ export function withStickyHeaderFlashList<ItemT>(
         )) &&
         hasSupportedRefreshControl(props.refreshControl)
     );
+    // UIKit clips the refresh indicator to the scroll viewport.
+    const padRefreshContent = isIOSNativeRefreshActive(
+      rest.refreshControl,
+      rest.onRefresh,
+      rest.refreshing
+    );
+    const scrollHostPaddingTop = padRefreshContent ? 0 : tabsHeight;
     const flattenContentContainerStyle = React.useMemo(() => {
       return StyleSheet.flatten([
         contentContainerStyle,
         {
           paddingBottom: tabsHeight + contentContainerPaddingBottom,
-          paddingTop: headerHeight + contentContainerPaddingTop,
+          paddingTop:
+            headerHeight + contentContainerPaddingTop + (padRefreshContent ? tabsHeight : 0),
         },
       ]);
     }, [
@@ -86,6 +96,7 @@ export function withStickyHeaderFlashList<ItemT>(
       contentContainerPaddingBottom,
       contentContainerStyle,
       headerHeight,
+      padRefreshContent,
       tabsHeight,
     ]);
 
@@ -102,7 +113,9 @@ export function withStickyHeaderFlashList<ItemT>(
         onMomentumScrollBegin={NOOP}
         onMomentumScrollEnd={NOOP}
         overScrollMode={overScrollMode}
-        progressViewOffset={rest.progressViewOffset ?? headerHeight}
+        progressViewOffset={
+          rest.progressViewOffset ?? (Platform.OS === 'ios' && rest.onRefresh ? 0 : headerHeight)
+        }
         scrollEventThrottle={scrollEventThrottle}
       />
     );
@@ -112,7 +125,7 @@ export function withStickyHeaderFlashList<ItemT>(
         <Animated.View pointerEvents="box-none" style={[styles.header, headerAnimatedStyle]}>
           {renderHeader ? (
             <View pointerEvents="box-none" onLayout={onHeaderLayoutInternal}>
-              {renderHeader()}
+              {resolveHeaderTouchTarget(renderHeader())}
             </View>
           ) : null}
           {renderTabs ? (
@@ -127,7 +140,7 @@ export function withStickyHeaderFlashList<ItemT>(
             {scrollable}
           </Animated.View>
         ) : (
-          <View style={[styles.container, { paddingTop: tabsHeight }]}>{scrollable}</View>
+          <View style={[styles.container, { paddingTop: scrollHostPaddingTop }]}>{scrollable}</View>
         )}
       </View>
     );

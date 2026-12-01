@@ -117,11 +117,12 @@ See also [custom tabbed styling](../examples/custom-tabbed-header.md).
 
 `renderHeader` is an absolute overlay measured to reserve content space. For a
 large block that should scroll as ordinary list content, put it in the list's
-`ListHeaderComponent` or data and keep the overlay compact. A full-screen custom
-view may intercept touches; select `pointerEvents` for decorative views without
-disabling interactive children. This is layout guidance, not a verified fix for
-every tall-header gesture report. `headerContainerStyle` is not a supported prop;
-`containerStyle` styles the whole component.
+`ListHeaderComponent` or data and keep the overlay compact. A plain, passive
+`View` returned directly by `renderHeader` defaults to `pointerEvents="box-none"`.
+Drags from its empty space reach the list and child buttons still handle taps.
+For a custom component, set `pointerEvents` on its own layout views. Explicit
+touch and responder settings are preserved. `containerStyle` styles the whole
+component.
 
 `TabbedHeaderList` navigates SectionList sections. `withTabbedHeaderFlashList`
 navigates sticky indices in one flat list. Neither provides independent horizontal
@@ -131,15 +132,13 @@ separate design for nested scrolling, refs and saved offsets.
 
 ## Historical issue review — 2026-11-25
 
-This source review compared all 13 reports below with the current implementation.
-“Deferred” means no speculative runtime change was made. Source wiring and mocked
-tests do not establish native gesture, rendering or UI-runtime behavior; this
-review did not run a native build or validate these reports on devices.
+The review compared all 13 reports below with the current implementation. The
+table includes later iOS checks for the tall-header and refresh-indicator cases.
 
 | Upstream report | Current disposition and reason |
 | --- | --- |
 | [#420: FlashList begin callbacks](https://github.com/netguru/sticky-parallax-header/issues/420) | Already wired through the shared animated handler. Preserve the native listener workaround; a current native reproduction is needed before changing event plumbing. |
-| [#409: tall custom header](https://github.com/netguru/sticky-parallax-header/issues/409) | Deferred gesture/layout investigation. The measured absolute overlay remains by design; changing touch ownership globally could break interactive headers. See the content guidance above. |
+| [#409: tall custom header](https://github.com/netguru/sticky-parallax-header/issues/409) | Fixed for passive `View` roots. On iOS, blank header space now passes drags through and header buttons still respond. See the layout guidance above for custom components. |
 | [#355: FlashList pages](https://github.com/netguru/sticky-parallax-header/issues/355) | Deferred feature. Current tabbed FlashList is one vertical list; horizontal pages need a distinct contract. The separate iOS sticky-index jump has a focused current-source correction; see the FlashList header contract. |
 | [#416: Avatar/Details props](https://github.com/netguru/sticky-parallax-header/issues/416) | Listed supported props are wired to their owning families. Documented family ownership and image/color conditions; no version or reproduction was supplied for further repair. |
 | [#415: pager props](https://github.com/netguru/sticky-parallax-header/issues/415) | Current image, page styling and position flags are wired. Documented their scope and existing snap-threshold semantics; no unsupported behavior change without a reproduction. |
@@ -150,4 +149,4 @@ review did not run a native build or validate these reports on devices.
 | [#407: custom foreground with pages](https://github.com/netguru/sticky-parallax-header/issues/407) | Existing `TabbedHeaderPager` plus `renderHeader` supports this composition. Primitive `renderTabs` alone does not connect controls to content. No new pager API needed. |
 | [#370: custom image placement](https://github.com/netguru/sticky-parallax-header/issues/370) | Existing `renderHeader` supports custom image layout; use the custom header recipe instead of adding another built-in image slot. |
 | [#262: start-aligned tabs](https://github.com/netguru/sticky-parallax-header/issues/262) | Existing styles support this with row `justifyContent: 'flex-start'` and tab `flex: 0`. Both are shown above. |
-| [#408: refresh under header](https://github.com/netguru/sticky-parallax-header/issues/408) | Focused correction preserves explicit list `progressViewOffset`; measured header height remains the default. Custom refresh controls and iOS layering still need platform-specific validation; see [pull to refresh](./pull-to-refresh.md). |
+| [#408: refresh under header](https://github.com/netguru/sticky-parallax-header/issues/408) | iOS headers now leave the native refresh gap visible. Explicit list `progressViewOffset` is preserved and iOS list-generated controls default to `0`. See [pull to refresh](./pull-to-refresh.md). |

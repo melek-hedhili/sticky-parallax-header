@@ -33,7 +33,7 @@ export function RefreshableHeader() {
       renderHeader={() => <Text style={{ height: 200, padding: 24 }}>Updates</Text>}
       refreshControl={
         Platform.OS === 'web' ? undefined : (
-          <RefreshControl style={{ zIndex: 1 }} refreshing={refreshing} onRefresh={onRefresh} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         )
       }>
       <Text style={{ minHeight: 1000, padding: 24 }}>Updated at {updatedAt}</Text>
@@ -42,19 +42,22 @@ export function RefreshableHeader() {
 }
 ```
 
-Keep the refresh indicator above the header overlay on iOS with the shown
-`zIndex`. The sample delays briefly to demonstrate the refreshing state; replace
-that asynchronous operation with your application's data reload.
+The sample delays briefly to demonstrate the refreshing state. Replace that
+asynchronous operation with your application's data reload.
 
 ## Indicator offset
 
-For list headers, `progressViewOffset` defaults to the measured collapsing header
-height. Pass an explicit number on the list to override that default, for example
-`progressViewOffset={240}`. The override does not resize the header or tabs. A
-custom `RefreshControl` owns its own offset and styling; pass
-`progressViewOffset` on that element when needed. Offset and stacking behavior
-differ between platforms, so verify the indicator while pulling and refreshing
-on each target platform.
+On iOS, while the native control is refreshing, the header and tabs follow the
+native scroll offset to leave the spinner visible. During refresh, the space
+reserved for tabs moves into the scroll content so the viewport can show the
+spinner above the header. List-generated refresh controls default to
+`progressViewOffset={0}` on iOS and the measured collapsing header height on
+Android. Explicit list offsets take precedence.
+
+A custom `RefreshControl` owns its own offset and styling. Start with offset `0`
+on iOS. A larger offset can place the spinner behind an opaque overlay because
+`zIndex` on the control applies inside the scroll view. Verify any custom offset
+on the devices you support.
 
 ## Web
 

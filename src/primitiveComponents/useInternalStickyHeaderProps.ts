@@ -60,6 +60,7 @@ export function useInternalStickyHeaderProps(
   });
   const {
     displacement,
+    refreshDisplacement,
     onBeginDrag: onElasticBeginDrag,
     onEndDrag: onElasticEndDrag,
     onScroll: onElasticScroll,
@@ -131,22 +132,32 @@ export function useInternalStickyHeaderProps(
   }, [style]);
 
   const headerAnimatedStyle = useAnimatedStyle(() => {
+    // Remove the native refresh delta before applying the usual resting translation.
+    const refreshGap = refreshDisplacement.value;
+    const scrollOffset = scrollValue.value + refreshGap;
+
     return {
       transform: [
         {
           translateY:
             interpolate(
-              enableHeaderBounce || reduceMotion
-                ? Math.max(0, scrollValue.value)
-                : scrollValue.value,
+              enableHeaderBounce || reduceMotion ? Math.max(0, scrollOffset) : scrollOffset,
               [0, headerHeight],
               [0, -headerHeight],
               stickyTabs ? Extrapolation.CLAMP : Extrapolation.EXTEND
-            ) + displacement.value,
+            ) + (refreshGap || displacement.value),
         },
       ],
     };
-  }, [scrollValue, headerHeight, stickyTabs, displacement, enableHeaderBounce, reduceMotion]);
+  }, [
+    scrollValue,
+    headerHeight,
+    stickyTabs,
+    displacement,
+    refreshDisplacement,
+    enableHeaderBounce,
+    reduceMotion,
+  ]);
 
   return {
     contentContainerPaddingTop,
