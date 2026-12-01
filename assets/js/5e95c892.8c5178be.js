@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkreact_native_sticky_parallax_header_docs||=[]).push([[9647],{7121(e,a,r){r.r(a),r.d(a,{default:()=>i});r(6540);var s=r(4164),c=r(7559),t=r(5500),l=r(2831),u=r(1656),d=r(4848);function i(e){return(0,d.jsx)(t.e3,{className:(0,s.A)(c.G.wrapper.docsPages),children:(0,d.jsx)(u.A,{children:(0,l.v)(e.route.routes)})})}}}]);

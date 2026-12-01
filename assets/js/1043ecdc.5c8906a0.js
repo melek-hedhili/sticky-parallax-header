@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkreact_native_sticky_parallax_header_docs||=[]).push([[1808],{574(a){a.exports=JSON.parse('{"metadata":{"permalink":"/sticky-parallax-header/blog","page":1,"postsPerPage":10,"totalPages":1,"totalCount":0,"blogDescription":"Blog","blogTitle":"Blog"}}')}}]);

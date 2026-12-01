@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkreact_native_sticky_parallax_header_docs||=[]).push([[7472],{5513(e){e.exports=JSON.parse('{"title":"Recent posts","items":[]}')}}]);
