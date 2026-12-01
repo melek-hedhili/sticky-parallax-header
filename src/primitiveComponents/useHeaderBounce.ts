@@ -45,6 +45,7 @@ export interface HeaderBounceState {
   onScroll: (event: NativeScrollEvent) => void;
   pullGesture: ReturnType<typeof Gesture.Pan>;
   containerGesture: ReturnType<typeof Gesture.Pan> | ReturnType<typeof Gesture.Tap>;
+  refreshDisplacement: DerivedValue<number>;
   supported: boolean;
   limit: number;
 }
@@ -83,6 +84,11 @@ export function useHeaderBounce({
   const initialDistance = useSharedValue(0);
   const isAndroid = Platform.OS === 'android';
   const isIOS = Platform.OS === 'ios';
+  const refreshDisplacement = useDerivedValue(() =>
+    isIOS && hasRefreshControl && readBooleanProp(refreshing, false)
+      ? Math.max(0, nativeTop.value - nativeOffset.value)
+      : 0
+  );
   const canBounce = useDerivedValue(
     () =>
       enableHeaderBounce &&
@@ -105,7 +111,7 @@ export function useHeaderBounce({
     ]
   );
   const displacement = useDerivedValue(() => {
-    if (!canBounce.value || suppressed.value) {
+    if (!canBounce.value || suppressed.value || refreshDisplacement.value > 0) {
       return 0;
     }
 
@@ -417,6 +423,7 @@ export function useHeaderBounce({
     onScroll,
     pullGesture,
     containerGesture: hasRefreshControl ? inactiveGesture : pullGesture,
+    refreshDisplacement,
     supported: isAndroid && nativeGestureSupported,
     limit: getPullLimit(headerHeight),
   };

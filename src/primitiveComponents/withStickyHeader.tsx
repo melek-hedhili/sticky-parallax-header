@@ -7,8 +7,9 @@ import type { AnimatedProps } from 'react-native-reanimated';
 import Animated from 'react-native-reanimated';
 
 import { ElasticHeaderProvider } from './ElasticHeaderContext';
-import { hasSupportedRefreshControl } from './NativeScrollHost';
+import { hasSupportedRefreshControl, isIOSNativeRefreshActive } from './NativeScrollHost';
 import type { StickyHeaderSharedProps } from './StickyHeaderProps';
+import { resolveHeaderTouchTarget } from './resolveHeaderTouchTarget';
 import { useInternalStickyHeaderProps } from './useInternalStickyHeaderProps';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-function
@@ -71,6 +72,14 @@ export function withStickyHeader<T extends React.ComponentType<any>>(component: 
         () => createCellRenderer(itemLayoutAnimation),
         [itemLayoutAnimation]
       );
+      const topPadding = tabsHeight + listPaddingTop;
+      // UIKit clips the refresh indicator to the scroll viewport.
+      const padRefreshContent = isIOSNativeRefreshActive(
+        rest.refreshControl,
+        rest.onRefresh,
+        rest.refreshing
+      );
+      const scrollHostPaddingTop = padRefreshContent ? 0 : topPadding;
 
       const scrollable = (
         <AnimatedComponent
@@ -79,7 +88,10 @@ export function withStickyHeader<T extends React.ComponentType<any>>(component: 
           CellRendererComponent={cellRenderer}
           contentContainerStyle={[
             contentContainerStyle,
-            { paddingTop: headerHeight + contentContainerPaddingTop },
+            {
+              paddingTop:
+                headerHeight + contentContainerPaddingTop + (padRefreshContent ? topPadding : 0),
+            },
             { paddingBottom: tabsHeight + contentContainerPaddingBottom },
           ]}
           onScroll={scrollHandler}
@@ -92,9 +104,11 @@ export function withStickyHeader<T extends React.ComponentType<any>>(component: 
           onMomentumScrollBegin={NOOP}
           onMomentumScrollEnd={NOOP}
           overScrollMode={overScrollMode}
-          progressViewOffset={headerHeight}
+          progressViewOffset={
+            rest.progressViewOffset ?? (Platform.OS === 'ios' && rest.onRefresh ? 0 : headerHeight)
+          }
           scrollEventThrottle={scrollEventThrottle}
-          style={[style, { paddingTop: tabsHeight + listPaddingTop }]}
+          style={[style, { paddingTop: scrollHostPaddingTop }]}
         />
       );
       const content = (
@@ -102,7 +116,7 @@ export function withStickyHeader<T extends React.ComponentType<any>>(component: 
           <Animated.View pointerEvents="box-none" style={[styles.header, headerAnimatedStyle]}>
             {renderHeader ? (
               <View pointerEvents="box-none" onLayout={onHeaderLayoutInternal}>
-                {renderHeader()}
+                {resolveHeaderTouchTarget(renderHeader())}
               </View>
             ) : null}
             {renderTabs ? (

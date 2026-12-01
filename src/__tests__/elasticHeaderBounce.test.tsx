@@ -220,6 +220,57 @@ test('iOS refresh-control inset changes do not subtract native pull from the for
   expect(translation(hook.result.current.contentAnimatedStyle)).toBe(0);
 });
 
+test.each([false, true])(
+  'iOS clears the native refresh gap once with custom bounce set to %s',
+  async (enableHeaderBounce) => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const onRefresh = jest.fn();
+    const hook = await renderHook(
+      (refreshing: boolean) => {
+        const props = {
+          contentInset: { top: 44 },
+          enableHeaderBounce,
+          onRefresh,
+          refreshing,
+          stickyTabs: false,
+        };
+
+        return useInternalStickyHeaderProps(props, true);
+      },
+      { initialProps: false }
+    );
+
+    await act(() =>
+      hook.result.current.onHeaderLayoutInternal({
+        nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 320 } },
+      } as LayoutChangeEvent)
+    );
+    const callbacks = () => harness.scrollHandlers[0].current;
+    const atTop = scrollEvent(-44);
+    const refreshEvent = scrollEvent(-104);
+
+    await act(() => callbacks().onScroll?.(atTop));
+
+    const restingTranslation = translation(hook.result.current.headerAnimatedStyle);
+
+    expect(restingTranslation).toBe(enableHeaderBounce ? 0 : 44);
+    await hook.rerender(true);
+    await act(() =>
+      callbacks().onScroll?.({
+        ...refreshEvent,
+        contentInset: { ...refreshEvent.contentInset, top: 104 },
+      })
+    );
+    expect(translation(hook.result.current.headerAnimatedStyle)).toBe(restingTranslation + 60);
+    expect(translation(hook.result.current.elasticity.contentAnimatedStyle)).toBe(0);
+    expect(hook.result.current.elasticity.contextValue.displacement.value).toBe(0);
+
+    await hook.rerender(false);
+    await act(() => callbacks().onScroll?.(atTop));
+    expect(translation(hook.result.current.headerAnimatedStyle)).toBe(restingTranslation);
+  }
+);
+
 test('nonsticky tabs receive one iOS overlay translation while the native body supplies its own pull', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
   const hook = await renderHook(() =>
