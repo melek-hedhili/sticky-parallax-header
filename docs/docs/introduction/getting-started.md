@@ -6,11 +6,11 @@ sidebar_position: 1
 
 `@mhedhili/react-native-sticky-parallax-header` is a simple React Native library, enabling to create a fully custom header layout for your iOS, Android and web apps.
 
-:::info Modern branch
-These **Next** docs describe the React 19, New Architecture and Reanimated 4
-migration in this repository. The version menu preserves the historical 1.0.x
-and 0.4.x APIs. See [installation](./installation.md) for supported dependency
-pairs and [migration](./modernization-guide.md) before updating an existing app.
+:::info Version 2.0.0
+These docs describe the React 19, New Architecture and Reanimated 4 API. The
+version menu preserves the historical 1.0.x and 0.4.x docs. See
+[installation](./installation.md) for supported dependency pairs and
+[migration](./modernization-guide.md) before updating an existing app.
 :::
 
 ## Features

@@ -9,8 +9,9 @@ Original Netguru previews:
 | :---: | :---: | :---: |
 | ![Tabbed header animation](assets/readme_TabbedHeader.gif) | ![Avatar header animation](assets/readme_AvatarHeader.gif) | ![Details header animation](assets/readme_DetailsHeader.gif) |
 
-See the [original API documentation](https://netguru.github.io/sticky-parallax-header/)
-for component usage and examples.
+Read the [fork's v2 documentation](https://melek-hedhili.github.io/sticky-parallax-header/)
+for current installation and API guidance. The [original Netguru documentation](https://netguru.github.io/sticky-parallax-header/)
+describes the historical API.
 
 ## This fork
 
@@ -21,29 +22,26 @@ for component usage and examples.
 - System Reduce Motion handling and built-in screen reader summaries, tab states,
   and inactive pager-page isolation. See the [accessibility guide](docs/docs/guides/accessibility.md).
 
-## Install the beta
+## Install
 
 ```sh
-npm install @mhedhili/react-native-sticky-parallax-header@next
+npm install @mhedhili/react-native-sticky-parallax-header
 # Or, with Yarn:
-yarn add @mhedhili/react-native-sticky-parallax-header@next
+yarn add @mhedhili/react-native-sticky-parallax-header
 ```
 
-The `2.0.0` beta line contains breaking changes from Netguru's `1.1.1` release.
+Version `2.0.0` is a breaking change from Netguru's `1.1.1` release.
 See the [fork's setup guide](docs/docs/introduction/installation.md) and
 [migration notes](docs/docs/introduction/modernization-guide.md) for required
 peer dependencies and API differences.
 
-Version `2.0.0-beta.2` accepts React `^19.0.0` and targets
+Version `2.0.0` accepts React `^19.0.0` and targets
 React Native 0.83, 0.86, 0.87 and 0.88 with matched native dependencies. Keep the
 React version required by your application; Expo is not a library requirement.
 The [dependency matrix and verification limits](docs/docs/introduction/installation.md#dependency-compatibility-targets)
 distinguish installation, consumer API and package declaration checks from native
 runtime evidence. CI does not audit upstream declaration internals; apps using
 `skipLibCheck: false` can still encounter known dependency type errors.
-Version `2.0.0-beta.1` has narrower React, React Native and Gesture Handler peers.
-Check `npm view @mhedhili/react-native-sticky-parallax-header@next version`
-before assuming the tag includes the compatibility fix.
 
 ## AI agent skill
 

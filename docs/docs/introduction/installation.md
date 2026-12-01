@@ -10,7 +10,7 @@ this branch's compatibility target.
 
 ## Dependency compatibility targets
 
-Keep the React version required by your application. Version `2.0.0-beta.2`
+Keep the React version required by your application. Version `2.0.0`
 accepts React `^19.0.0`; React Native still imposes its own React requirements.
 Expo is not a peer dependency of this library. The SDK labels below identify
 representative combinations, not a requirement to adopt Expo or upgrade an app.
@@ -57,24 +57,22 @@ and type checks do not establish native animation behavior, support for interven
 RN versions, or compatibility between arbitrary native dependencies.
 Use Node 24.21.0 and Yarn Classic 1.22.22 when contributing to this repository.
 
-## Install the beta
+## Install version 2.0.0
 
 ```sh
-npm install @mhedhili/react-native-sticky-parallax-header@next
+npm install @mhedhili/react-native-sticky-parallax-header
 # Or, with Yarn:
-yarn add @mhedhili/react-native-sticky-parallax-header@next
+yarn add @mhedhili/react-native-sticky-parallax-header
 ```
 
-The matrix above describes `2.0.0-beta.2`. Version `2.0.0-beta.1` has narrower
-React, React Native and Gesture Handler peers. Check the version and peers
-currently selected by `next` before assuming it includes the compatibility fix:
+The matrix above describes version `2.0.0`:
 
 ```sh
-npm view @mhedhili/react-native-sticky-parallax-header@next version peerDependencies
+npm view @mhedhili/react-native-sticky-parallax-header@2.0.0 version peerDependencies
 ```
 
-Pin an exact available prerelease when reproducible installs are required. A Git
-version change does not publish that version to npm. Do not use `--force` or
+Pin `2.0.0` when reproducible installs are required. A Git version change does
+not publish that version to npm. Do not use `--force` or
 `--legacy-peer-deps` to bypass a version conflict.
 
 To test an unpublished checkout, build and pack it from the repository root:

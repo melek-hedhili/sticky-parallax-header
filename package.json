@@ -1,6 +1,6 @@
 {
   "name": "@mhedhili/react-native-sticky-parallax-header",
-  "version": "2.0.0-beta.2",
+  "version": "2.0.0",
   "packageManager": "yarn@1.22.22",
   "main": "./lib/commonjs/index.js",
   "module": "./lib/module/index.js",
@@ -89,7 +89,7 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/",
-    "tag": "next"
+    "tag": "latest"
   },
   "release-it": {
     "git": {
@@ -100,12 +100,12 @@
     },
     "npm": {
       "publish": true,
-      "tag": "next"
+      "tag": "latest"
     },
     "github": {
       "release": true,
-      "preRelease": true,
-      "makeLatest": false
+      "preRelease": false,
+      "makeLatest": true
     },
     "plugins": {
       "@release-it/conventional-changelog": {

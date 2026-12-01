@@ -30,7 +30,7 @@ if it fails, report the cause rather than regenerate the lock or ignore engines.
 Do not run all three installs just to inspect the repository.
 
 Bare `yarn` performs the normal root install. There is no implicit demo install,
-Pods setup or native bootstrap. The [demo](demo/README.md) uses Expo SDK 57.0.31,
+Pods setup or native bootstrap. The [demo](demo/README.md) uses Expo SDK 57.0.34,
 RN 0.86.3 and their paired animation dependencies. It launches in a compatible
 Expo Go client or on web; do not prebuild it or maintain native directories. Its
 node_modules tree must stay separate from the root RN 0.87 package test tools.

@@ -5,7 +5,7 @@ module.exports = {
   title: 'React Native Sticky Parallax Header',
   tagline:
     'A simple React Native library, enabling to create a fully custom header for your iOS and Android apps.',
-  url: 'https://netguru.github.io',
+  url: 'https://melek-hedhili.github.io',
   baseUrl: '/sticky-parallax-header/',
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'throw',
@@ -15,7 +15,7 @@ module.exports = {
     },
   },
   favicon: 'img/netguru_logo.png',
-  organizationName: 'netguru', // Usually your GitHub org/user name.
+  organizationName: 'melek-hedhili', // Usually your GitHub org/user name.
   projectName: 'sticky-parallax-header', // Usually your repo name.
   themeConfig: {
     navbar: {
@@ -95,6 +95,12 @@ module.exports = {
         docs: {
           sidebarPath: require.resolve('./sidebars.js'),
           editUrl: 'https://github.com/melek-hedhili/sticky-parallax-header/tree/master/docs/',
+          lastVersion: 'current',
+          versions: {
+            current: {
+              label: '2.0.0',
+            },
+          },
         },
         theme: {
           customCss: require.resolve('./src/css/custom.css'),

@@ -4,10 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Confirm the prepared beta version in package.json
+        description: Confirm the prepared stable version in package.json
         required: true
         type: string
-        default: 2.0.0-beta.2
+        default: 2.0.0
 
 permissions:
   contents: write
@@ -27,7 +27,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
-      - name: Verify prepared beta release
+      - name: Verify prepared stable release
         run: |
           node <<'NODE'
           const { version } = require('./package.json');
@@ -37,8 +37,8 @@ jobs:
           if (process.env.RELEASE_VERSION !== version) {
             throw new Error('Version confirmation must match package.json.');
           }
-          if (!/^\d+\.\d+\.\d+-beta\.\d+$/.test(version)) {
-            throw new Error('This workflow only publishes prepared beta versions.');
+          if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version)) {
+            throw new Error('This workflow only publishes prepared stable versions.');
           }
           NODE
         env:

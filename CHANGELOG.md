@@ -1,5 +1,33 @@
 # Changelog
 
+## 2.0.0
+
+### Highlights
+
+- Add system Reduce Motion support, screen reader summaries for built-in headers,
+  accessible tab selection, and isolation of inactive pager pages from assistive
+  technology. Custom renderers remain responsible for their own accessibility.
+- Keep the iOS native refresh spinner visible while the header follows native
+  refresh movement and the reserved tab offset moves into the scroll content.
+- On iOS tabbed FlashList, jump immediately to a target whose layout is already
+  known because animated `scrollToIndex` can resolve without moving. Other
+  navigation paths retain their documented animation behavior.
+- Fix passive header drags at the top of the scroll host so a pull can stretch
+  the header without taking over the native scroll or refresh gesture.
+
+### Verification limits
+
+- Native runtime evidence is from the maintained Expo SDK 57 demo. Native
+  verification of RN 0.83 and 0.88 is pending; installation and type checks do
+  not establish native compatibility for those combinations.
+- Unanchored fresh RN 0.83 npm installs can encounter the independently
+  reproduced React Native / virtualized-lists peer resolution conflict. Pin
+  `@react-native/virtualized-lists` to the exact RN version only when that
+  specific `ERESOLVE` occurs.
+- Applications using `skipLibCheck: false` may still report known React Native,
+  Reanimated and FlashList declaration errors. The package declaration check
+  does not audit upstream declaration internals or change consumer settings.
+
 ## 2.0.0-beta.2
 
 ### Fixes

@@ -12,20 +12,20 @@ const workflow = load(fs.readFileSync(path.join(root, '.github/workflows/release
 const steps = workflow.jobs.release.steps;
 const preflight = steps.find((step) => step.env?.RELEASE_VERSION);
 
-test('publishes the prepared beta through next without a version bump or release branch', () => {
+test('publishes the prepared stable release as latest without a version bump or release branch', () => {
   const release = manifest['release-it'];
 
-  expect(manifest.version).toMatch(/^\d+\.\d+\.\d+-beta\.\d+$/);
+  expect(manifest.version).toMatch(/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/);
   expect(manifest.scripts.release).toBe('release-it --no-increment');
-  expect(manifest.publishConfig.tag).toBe('next');
+  expect(manifest.publishConfig.tag).toBe('latest');
   expect(release.git).toEqual({
     requireBranch: 'master',
     commit: false,
     tagName: 'v${version}',
     push: true,
   });
-  expect(release.npm).toMatchObject({ publish: true, tag: 'next' });
-  expect(release.github).toMatchObject({ release: true, preRelease: true, makeLatest: false });
+  expect(release.npm).toMatchObject({ publish: true, tag: 'latest' });
+  expect(release.github).toMatchObject({ release: true, preRelease: false, makeLatest: true });
   expect(release.hooks).toBeUndefined();
   expect(workflow.on.workflow_dispatch.inputs.version).toMatchObject({
     required: true,
@@ -118,7 +118,7 @@ test.each([
   ['refs/heads/feature', manifest.version, 1],
   [`refs/tags/v${manifest.version}`, manifest.version, 1],
   ['refs/heads/master', `${manifest.version}-unexpected`, 1],
-  ['refs/heads/master', '2.0.0', 1],
+  ['refs/heads/master', manifest.version === '1.2.3' ? '1.2.4' : '1.2.3', 1],
   ['refs/heads/master', `${manifest.version}; echo injected`, 1],
 ])('release preflight accepts %s with %s only when prepared', (ref, version, status) => {
   const result = spawnSync('bash', ['-e', '-o', 'pipefail', '-c', preflight.run], {
@@ -132,8 +132,8 @@ test.each([
   expect(result.stdout).toBe('');
 });
 
-test.each(['2.0.0', '2.0.0-rc-beta.2', '2.0.0-beta.2+build'])(
-  'release preflight rejects noncanonical beta manifest %s even when confirmed',
+test.each(['2.0.0-beta.2', '2.0.0-rc.1', '2.0.0+build', '02.0.0'])(
+  'release preflight rejects noncanonical stable manifest %s even when confirmed',
   (version) => {
     const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'sticky-release-guard-'));
 
@@ -146,7 +146,7 @@ test.each(['2.0.0', '2.0.0-rc-beta.2', '2.0.0-beta.2+build'])(
       });
 
       expect(result.status).toBe(1);
-      expect(result.stderr).toContain('This workflow only publishes prepared beta versions.');
+      expect(result.stderr).toContain('This workflow only publishes prepared stable versions.');
     } finally {
       fs.rmSync(fixture, { recursive: true, force: true });
     }
